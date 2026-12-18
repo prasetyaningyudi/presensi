@@ -14,24 +14,12 @@ let listeners: Array<() => void> = [];
 
 function subscribe(callback: () => void) {
   listeners.push(callback);
-  const onStorage = () => callback();
-  window.addEventListener("storage", onStorage);
+  const onThemeChange = () => callback();
+  window.addEventListener("themechange", onThemeChange);
   return () => {
     listeners = listeners.filter((l) => l !== callback);
-    window.removeEventListener("storage", onStorage);
+    window.removeEventListener("themechange", onThemeChange);
   };
-}
-
-function emit() {
-  listeners.forEach((l) => l());
-}
-
-export function setTheme(next: "light" | "dark") {
-  document.documentElement.dataset.theme = next;
-  try {
-    localStorage.setItem("theme", next);
-  } catch {}
-  emit();
 }
 
 export default function ThemeToggle({ className = "" }: { className?: string }) {
@@ -40,7 +28,7 @@ export default function ThemeToggle({ className = "" }: { className?: string }) 
   return (
     <button
       type="button"
-      onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+      data-theme-toggle
       aria-label={theme === "dark" ? "Ganti ke tema terang" : "Ganti ke tema gelap"}
       className={`btn-secondary !px-2.5 !py-1.5 text-xs ${className}`}
     >
