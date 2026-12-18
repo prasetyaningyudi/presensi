@@ -35,7 +35,9 @@ export default function Nav({ nama }: { nama: string }) {
         <nav className="flex flex-wrap gap-1">
           {links.map((l) => {
             const active =
-              l.href === "/" ? pathname === "/" : pathname.startsWith(l.href);
+              l.href === "/"
+                ? pathname === "/"
+                : pathname === l.href || pathname.startsWith(l.href + "/");
             return (
               <Link
                 key={l.href}

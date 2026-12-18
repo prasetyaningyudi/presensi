@@ -30,6 +30,42 @@ export default function SatpamManager({ initial }: { initial: Satpam[] }) {
   const [editNama, setEditNama] = useState("");
   const [editHp, setEditHp] = useState("");
   const [shown, setShown] = useState<Record<number, boolean>>({});
+  const [copiedId, setCopiedId] = useState<number | null>(null);
+
+  async function salinKode(s: Satpam) {
+    let ok = false;
+    // Clipboard API hanya ada di konteks aman (https/localhost) — lewat IP http
+    // tidak tersedia, jadi siapkan fallback execCommand.
+    try {
+      if (navigator.clipboard) {
+        await navigator.clipboard.writeText(s.kode_unik);
+        ok = true;
+      }
+    } catch {
+      ok = false;
+    }
+    if (!ok) {
+      const ta = document.createElement("textarea");
+      ta.value = s.kode_unik;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, s.kode_unik.length);
+      try {
+        ok = document.execCommand("copy");
+      } catch {
+        ok = false;
+      }
+      document.body.removeChild(ta);
+    }
+    if (ok) {
+      setCopiedId(s.id);
+      setTimeout(() => setCopiedId((c) => (c === s.id ? null : c)), 1500);
+    } else {
+      window.prompt("Salin manual:", s.kode_unik);
+    }
+  }
 
   const load = useCallback(async () => {
     try {
@@ -209,11 +245,9 @@ export default function SatpamManager({ initial }: { initial: Satpam[] }) {
                       </button>
                       <button
                         className="text-ink3 underline hover:text-ink"
-                        onClick={() => {
-                          navigator.clipboard?.writeText(s.kode_unik);
-                        }}
+                        onClick={() => salinKode(s)}
                       >
-                        Salin
+                        {copiedId === s.id ? "Tersalin" : "Salin"}
                       </button>
                     </div>
                   </td>

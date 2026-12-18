@@ -50,6 +50,14 @@ function todayIndo() {
 
 const emptySubscribe = () => () => {};
 
+const subscribeJam = (cb: () => void) => {
+  const t = setInterval(cb, 1000);
+  return () => clearInterval(t);
+};
+
+const getJamSekarang = () =>
+  new Date().toLocaleTimeString("id-ID", { hour12: false });
+
 function pesanKameraError(err: unknown): string {
   const name = err instanceof DOMException ? err.name : "";
   if (
@@ -115,6 +123,13 @@ export default function AbsenPage() {
   const tanggal = useSyncExternalStore(
     emptySubscribe,
     () => todayIndo(),
+    () => ""
+  );
+
+  // Jam live di layar aksi (server snapshot "" → tanpa hydration mismatch)
+  const jamSekarang = useSyncExternalStore(
+    subscribeJam,
+    getJamSekarang,
     () => ""
   );
 
@@ -477,6 +492,14 @@ export default function AbsenPage() {
                   </span>
                 </p>
               )}
+              <div className="mt-3 rounded-lg bg-page/60 px-3 py-2">
+                <p className="text-[11px] uppercase tracking-wide text-ink3">
+                  Waktu sekarang
+                </p>
+                <p className="font-mono text-2xl font-bold tabular-nums text-ink">
+                  {jamSekarang || "--.--.--"}
+                </p>
+              </div>
             </div>
 
             <div className="space-y-2 text-xs text-ink3">
@@ -501,7 +524,9 @@ export default function AbsenPage() {
                   ? "dimatikan admin — tanpa lokasi"
                   : pakaiGps
                     ? gpsInfo || "akan dicek otomatis"
-                    : "tidak tersedia — tanpa lokasi"}
+                    : !secure
+                      ? "tidak tersedia — halaman harus dibuka lewat HTTPS"
+                      : "tidak tersedia — tanpa lokasi"}
               </p>
             </div>
 
