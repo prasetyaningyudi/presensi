@@ -1,26 +1,158 @@
 @import "tailwindcss";
 
+/* Tema terang (default) */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+  --page: #f8fafc;
+  --card: #ffffff;
+  --card-border: rgb(226 232 240);
+  --sunken: rgb(241 245 249);
+  --sunken-border: rgb(203 213 225);
+  --ink: #0f172a;
+  --ink-2: #334155;
+  --ink-3: #64748b;
+  --ink-4: #94a3b8;
+  --line: rgb(226 232 240);
+  --line2: rgb(203 213 225);
+  --accent: #059669;
+  --accent-hover: #047857;
+  --ok: #047857;
+  --late: #c2410c;
+  --warn: #b45309;
+  --miss: #be123c;
+  --info: #0369a1;
+  --muted: #64748b;
+  --danger: #e11d48;
+  --danger-hover: #be123c;
+  --btn2-bg: #e2e8f0;
+  --btn2-fg: #0f172a;
+  --btn2-bg-hover: #cbd5e1;
+  --input-bg: #ffffff;
+  --input-border: #cbd5e1;
+}
+
+/* Tema gelap */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0b1220;
+  --card: rgb(15 23 42 / 0.7);
+  --card-border: rgb(51 65 85 / 0.7);
+  --sunken: rgb(2 6 23 / 0.5);
+  --sunken-border: rgb(51 65 85 / 0.7);
+  --ink: #e5e7eb;
+  --ink-2: #cbd5e1;
+  --ink-3: #94a3b8;
+  --ink-4: #64748b;
+  --line: rgb(30 41 59 / 0.85);
+  --line2: rgb(51 65 85 / 0.7);
+  --accent: #059669;
+  --accent-hover: #10b981;
+  --ok: #34d399;
+  --late: #fb923c;
+  --warn: #fbbf24;
+  --miss: #fb7185;
+  --info: #38bdf8;
+  --muted: #94a3b8;
+  --danger: #be123c;
+  --danger-hover: #e11d48;
+  --btn2-bg: rgb(51 65 85);
+  --btn2-fg: #f1f5f9;
+  --btn2-bg-hover: rgb(71 85 105);
+  --input-bg: rgb(2 6 23 / 0.7);
+  --input-border: rgb(71 85 105);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-page: var(--page);
+  --color-card: var(--card);
+  --color-sunken: var(--sunken);
+  --color-ink: var(--ink);
+  --color-ink2: var(--ink-2);
+  --color-ink3: var(--ink-3);
+  --color-ink4: var(--ink-4);
+  --color-line: var(--line);
+  --color-line2: var(--line2);
+  --color-accent: var(--accent);
+  --color-accent2: var(--accent-hover);
+  --color-ok: var(--ok);
+  --color-late: var(--late);
+  --color-warn: var(--warn);
+  --color-miss: var(--miss);
+  --color-info: var(--info);
+  --color-muted: var(--muted);
+  --color-danger: var(--danger);
+  --color-danger2: var(--danger-hover);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+body {
+  background: var(--page);
+  color: var(--ink);
+  font-family: var(--font-sans), system-ui, sans-serif;
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+.card {
+  border-radius: 1rem;
+  border: 1px solid var(--card-border);
+  background: var(--card);
+  padding: 1.25rem;
+  box-shadow:
+    0 10px 15px -3px rgb(0 0 0 / 0.1),
+    0 4px 6px -4px rgb(0 0 0 / 0.1);
+}
+
+.btn-primary,
+.btn-secondary,
+.btn-danger {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+}
+.btn-primary:hover {
+  background: var(--accent-hover);
+}
+
+.btn-secondary {
+  background: var(--btn2-bg);
+  color: var(--btn2-fg);
+}
+.btn-secondary:hover {
+  background: var(--btn2-bg-hover);
+}
+
+.btn-danger {
+  background: var(--danger);
+  color: #fff;
+}
+.btn-danger:hover {
+  background: var(--danger-hover);
+}
+
+.input {
+  width: 100%;
+  border-radius: 0.75rem;
+  border: 1px solid var(--input-border);
+  background: var(--input-bg);
+  color: var(--ink);
+  padding: 0.625rem 0.875rem;
+  outline: none;
+}
+.input:focus {
+  border-color: var(--accent);
+}
+.input::placeholder {
+  color: var(--ink-4);
+}
+
+.label {
+  @apply mb-1.5 block text-sm font-medium;
+  color: var(--ink-2);
+}
+
+.badge {
+  @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold;
 }
