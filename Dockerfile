@@ -3,7 +3,9 @@
 FROM node:22-slim AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./
-RUN npm ci
+# --ignore-scripts: better-sqlite3 sudah dibundel prebuild (tak perlu node-gyp/Python)
+RUN npm ci --ignore-scripts --no-audit --no-fund \
+    && node -e "require('better-sqlite3'); console.log('sqlite prebuild OK')"
 
 FROM node:22-slim AS builder
 WORKDIR /app
