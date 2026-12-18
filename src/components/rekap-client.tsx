@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 type Row = {
   satpam_id: number;
@@ -43,11 +43,6 @@ const OPSI_STATUS: { v: string; label: string }[] = [
 
 function p2(n: number) {
   return String(n).padStart(2, "0");
-}
-
-function todayStr() {
-  const d = new Date();
-  return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
 }
 
 function tanggalStr(d: Date) {
@@ -105,18 +100,22 @@ function qsRekap(
 
 export default function RekapClient({
   satpam,
+  initial,
 }: {
   satpam: { id: number; nama: string }[];
+  initial: { dari: string; sampai: string; data: Row[]; ringkasan: Ringkasan };
 }) {
-  const [dari, setDari] = useState(todayStr());
-  const [sampai, setSampai] = useState(todayStr());
+  const [dari, setDari] = useState(initial.dari);
+  const [sampai, setSampai] = useState(initial.sampai);
   const [filterSatpam, setFilterSatpam] = useState("");
   const [filterStatus, setFilterStatus] = useState("");
   const [tampilHapus, setTampilHapus] = useState(false);
-  const [rows, setRows] = useState<Row[]>([]);
-  const [ringkasan, setRingkasan] = useState<Ringkasan | null>(null);
+  const [rows, setRows] = useState<Row[]>(initial.data);
+  const [ringkasan, setRingkasan] = useState<Ringkasan | null>(
+    initial.ringkasan
+  );
   const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [foto, setFoto] = useState<{ url: string; label: string } | null>(
     null
   );
@@ -205,25 +204,6 @@ export default function RekapClient({
       );
     }
   }
-
-  useEffect(() => {
-    let cancelled = false;
-    ambilRekap(todayStr(), todayStr(), "", "", false)
-      .then((r) => {
-        if (cancelled) return;
-        setRows(r.data);
-        setRingkasan(r.ringkasan);
-        setLoading(false);
-      })
-      .catch((err) => {
-        if (cancelled) return;
-        setError(err instanceof Error ? err.message : "Gagal memuat rekap.");
-        setLoading(false);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
 
   const kartu = ringkasan
     ? [

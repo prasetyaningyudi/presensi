@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { labelSegmen, validasiSegmen, type ShiftHeader } from "@/lib/shift-core";
 
 type Satpam = {
@@ -57,10 +57,28 @@ function segmenAwal(): SegmenForm[] {
   ];
 }
 
-export default function ShiftManager() {
-  const [shifts, setShifts] = useState<ShiftHeader[]>([]);
-  const [toleransi, setToleransi] = useState(15);
-  const [satpam, setSatpam] = useState<Satpam[]>([]);
+function toMapJadwal(rows: JadwalRow[]): Record<string, number[]> {
+  const map: Record<string, number[]> = {};
+  for (const r of rows) {
+    const k = `${r.segmen_id}|${r.tanggal}`;
+    (map[k] ||= []).push(r.satpam_id);
+  }
+  return map;
+}
+
+type Initial = {
+  shifts: ShiftHeader[];
+  toleransi: number;
+  satpam: Satpam[];
+  bulan: string;
+  jadwal: JadwalRow[];
+  jadwalShiftId: number | null;
+};
+
+export default function ShiftManager({ initial }: { initial: Initial }) {
+  const [shifts, setShifts] = useState<ShiftHeader[]>(initial.shifts);
+  const [toleransi, setToleransi] = useState(initial.toleransi);
+  const [satpam, setSatpam] = useState<Satpam[]>(initial.satpam);
   const [error, setError] = useState<string | null>(null);
   const [ok, setOk] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -71,15 +89,17 @@ export default function ShiftManager() {
   const [segmen, setSegmen] = useState<SegmenForm[]>(segmenAwal());
 
   // Toleransi
-  const [tolInput, setTolInput] = useState("15");
+  const [tolInput, setTolInput] = useState(String(initial.toleransi));
 
   // Jadwal
-  const now = new Date();
-  const [bulan, setBulan] = useState(
-    `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`
+  const [bulan, setBulan] = useState(initial.bulan);
+  const [jadwalShiftId, setJadwalShiftId] = useState<number | null>(
+    initial.jadwalShiftId
   );
-  const [jadwalShiftId, setJadwalShiftId] = useState<number | null>(null);
-  const [jadwal, setJadwal] = useState<Record<string, number[]>>({});
+  const [jadwal, setJadwal] = useState<Record<string, number[]>>(() =>
+    toMapJadwal(initial.jadwal)
+  );
+  const jadwalBulan = useRef(initial.bulan);
   const [editor, setEditor] = useState<{
     segmen_id: number;
     tanggal: string;
@@ -107,43 +127,13 @@ export default function ShiftManager() {
   }, []);
 
   useEffect(() => {
-    let cancelled = false;
-    Promise.all([
-      api<{ data: ShiftHeader[]; toleransi: number }>("/api/admin/shift"),
-      api<{ data: Satpam[] }>("/api/admin/satpam"),
-    ])
-      .then(([d, s]) => {
-        if (cancelled) return;
-        setShifts(d.data);
-        setToleransi(d.toleransi);
-        setTolInput(String(d.toleransi));
-        setSatpam(s.data);
-        setJadwalShiftId((prev) => {
-          if (prev !== null && d.data.some((x) => x.id === prev)) return prev;
-          const aktif = d.data.find((x) => x.aktif);
-          return aktif?.id ?? d.data[0]?.id ?? null;
-        });
-      })
-      .catch((e) => {
-        if (!cancelled)
-          setError(e instanceof Error ? e.message : "Gagal memuat data.");
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  useEffect(() => {
+    if (jadwalBulan.current === bulan) return;
     let cancelled = false;
     api<{ data: JadwalRow[] }>(`/api/admin/shift/jadwal?bulan=${bulan}`)
       .then((d) => {
         if (cancelled) return;
-        const map: Record<string, number[]> = {};
-        for (const r of d.data) {
-          const k = `${r.segmen_id}|${r.tanggal}`;
-          (map[k] ||= []).push(r.satpam_id);
-        }
-        setJadwal(map);
+        setJadwal(toMapJadwal(d.data));
+        jadwalBulan.current = bulan;
       })
       .catch((e) => {
         if (!cancelled)
@@ -661,7 +651,7 @@ export default function ShiftManager() {
                           <button
                             type="button"
                             onClick={() => bukaEditor(s.id, t.tanggal)}
-                            className={`w-full rounded-lg px-2 py-1.5 text-left text-xs transition ${
+                            className={`w-full rounded-lg px-2 py-1.5 text-left text-xs transition-colors duration-100 ${
                               ids.length
                                 ? "bg-ok/15 text-ok hover:bg-ok/25"
                                 : "border border-dashed border-line text-ink4 hover:border-ink4 hover:text-ink3"
@@ -719,7 +709,7 @@ export default function ShiftManager() {
                 return (
                   <label
                     key={s.id}
-                    className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm transition ${
+                    className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm transition-colors duration-100 ${
                       dicentang
                         ? "border-accent bg-ok/15 text-ok"
                         : "border-line bg-sunken text-ink2 hover:border-ink4"

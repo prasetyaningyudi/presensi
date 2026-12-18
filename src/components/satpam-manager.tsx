@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 
 type Satpam = {
   id: number;
@@ -20,8 +20,8 @@ async function api<T>(url: string, init?: RequestInit): Promise<T> {
   return data;
 }
 
-export default function SatpamManager() {
-  const [rows, setRows] = useState<Satpam[]>([]);
+export default function SatpamManager({ initial }: { initial: Satpam[] }) {
+  const [rows, setRows] = useState<Satpam[]>(initial);
   const [nama, setNama] = useState("");
   const [noHp, setNoHp] = useState("");
   const [busy, setBusy] = useState(false);
@@ -38,21 +38,6 @@ export default function SatpamManager() {
     } catch (e) {
       setError(e instanceof Error ? e.message : "Gagal memuat data.");
     }
-  }, []);
-
-  useEffect(() => {
-    let cancelled = false;
-    api<{ data: Satpam[] }>("/api/admin/satpam")
-      .then((d) => {
-        if (!cancelled) setRows(d.data);
-      })
-      .catch((e) => {
-        if (!cancelled)
-          setError(e instanceof Error ? e.message : "Gagal memuat data.");
-      });
-    return () => {
-      cancelled = true;
-    };
   }, []);
 
   async function tambah(e: React.FormEvent) {

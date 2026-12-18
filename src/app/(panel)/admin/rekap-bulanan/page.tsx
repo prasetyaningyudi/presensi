@@ -1,6 +1,7 @@
 import { verifySession } from "@/lib/dal";
-import db from "@/lib/db";
+import db, { todayStr } from "@/lib/db";
 import { getShiftAktif } from "@/lib/shift";
+import { bangunMatriks } from "@/lib/rekap";
 import RekapBulananClient from "@/components/rekap-bulanan-client";
 
 export const instant = false;
@@ -12,6 +13,10 @@ export default async function RekapBulananPage() {
     .all() as { id: number; nama: string; aktif: number }[];
   const aktif = getShiftAktif();
 
+  const bulan = todayStr().slice(0, 7);
+  const shiftId = aktif?.id ?? shifts[0]?.id ?? null;
+  const matriks = shiftId != null ? bangunMatriks(bulan, shiftId) : null;
+
   return (
     <div className="space-y-6">
       <div>
@@ -20,7 +25,10 @@ export default async function RekapBulananPage() {
           Perbandingan jadwal shift dan absensi per tanggal.
         </p>
       </div>
-      <RekapBulananClient shifts={shifts} shiftAktifId={aktif?.id ?? null} />
+      <RekapBulananClient
+        shifts={shifts}
+        initial={{ bulan, shiftId, data: matriks }}
+      />
     </div>
   );
 }

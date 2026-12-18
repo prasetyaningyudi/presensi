@@ -79,24 +79,25 @@ type Detail = {
 
 export default function RekapBulananClient({
   shifts,
-  shiftAktifId,
+  initial,
 }: {
   shifts: Shift[];
-  shiftAktifId: number | null;
+  initial: { bulan: string; shiftId: number | null; data: Matriks | null };
 }) {
-  const [bulan, setBulan] = useState(bulanIni());
-  const [shiftId, setShiftId] = useState<number | null>(
-    shiftAktifId ?? shifts[0]?.id ?? null
-  );
-  const [data, setData] = useState<Matriks | null>(null);
+  const [bulan, setBulan] = useState(initial.bulan);
+  const [shiftId, setShiftId] = useState<number | null>(initial.shiftId);
+  const [data, setData] = useState<Matriks | null>(initial.data);
   const [error, setError] = useState<string | null>(null);
   const [detail, setDetail] = useState<Detail | null>(null);
   const [fotoTampil, setFotoTampil] = useState<"masuk" | "pulang" | null>(
     null
   );
 
+  const sinkron =
+    !!data && data.bulan === bulan && data.shift_id === shiftId;
+
   useEffect(() => {
-    if (shiftId == null) return;
+    if (shiftId == null || sinkron) return;
     let cancelled = false;
     fetch(`/api/admin/rekap-bulanan?bulan=${bulan}&shift_id=${shiftId}`)
       .then(async (res) => {
@@ -114,10 +115,7 @@ export default function RekapBulananClient({
     return () => {
       cancelled = true;
     };
-  }, [bulan, shiftId]);
-
-  const sinkron =
-    !!data && data.bulan === bulan && data.shift_id === shiftId;
+  }, [bulan, shiftId, sinkron]);
 
   function geserBulan(delta: number) {
     const [y, m] = bulan.split("-").map(Number);
@@ -283,7 +281,7 @@ export default function RekapBulananClient({
                                   onClick={() =>
                                     bukaDetail(it, t.tanggal, t.hari, s.id)
                                   }
-                                  className={`w-full rounded-lg px-2 py-1 text-left text-xs transition hover:opacity-80 ${tint(it)}`}
+                                  className={`w-full rounded-lg px-2 py-1 text-left text-xs transition-opacity duration-100 hover:opacity-80 ${tint(it)}`}
                                 >
                                   <span className="block font-medium leading-snug">
                                     {it.nama}
