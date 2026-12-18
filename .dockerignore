@@ -1,0 +1,9 @@
+node_modules
+.next
+data
+uploads
+.git
+.env*
+*.log
+Dockerfile
+docker-compose.yml

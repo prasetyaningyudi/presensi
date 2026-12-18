@@ -1,0 +1,12 @@
+services:
+  presensi:
+    build: .
+    container_name: presensi
+    ports:
+      - "3700:3700"
+    env_file:
+      - .env
+    volumes:
+      - ./data:/app/data
+      - ./uploads:/app/uploads
+    restart: unless-stopped
