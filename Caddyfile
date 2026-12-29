@@ -1,0 +1,6 @@
+# TLS terminator untuk produksi (Docker).
+# Alamat ":3700" tanpa hostname → berlaku untuk IP apa pun (aman untuk DHCP).
+:3700 {
+	tls /certs/cert.pem /certs/key.pem
+	reverse_proxy presensi:3700
+}

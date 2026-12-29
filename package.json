@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev -p 3700",
+    "dev": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts\\gencert.ps1 && next dev -p 3700 --experimental-https --experimental-https-key certs/key.pem --experimental-https-cert certs/cert.pem",
     "build": "next build",
     "start": "next start -p 3700",
     "lint": "eslint"

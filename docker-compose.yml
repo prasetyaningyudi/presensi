@@ -2,11 +2,22 @@ services:
   presensi:
     build: .
     container_name: presensi
-    ports:
-      - "3700:3700"
     env_file:
       - .env
     volumes:
       - ./data:/app/data
       - ./uploads:/app/uploads
+    restart: unless-stopped
+
+  # TLS terminator: akses produksi hanya via https://<IP>:3700
+  caddy:
+    image: caddy:2
+    container_name: presensi-caddy
+    ports:
+      - "3700:3700"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./certs:/certs:ro
+    depends_on:
+      - presensi
     restart: unless-stopped
