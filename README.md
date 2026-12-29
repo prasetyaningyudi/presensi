@@ -74,6 +74,8 @@ Salin `.env.example` → `.env`:
 
 ## Menjalankan (Produksi / Docker)
 
+> Deploy ke server **Zima OS**? Ikuti langkah lengkap di [`DEPLOY.md`](DEPLOY.md).
+
 Server produksi **tidak perlu mkcert** — sertifikat dibuat di laptop lalu di-copy.
 
 **1. Di laptop** (sudah punya mkcert), generate cert untuk **IP server**:
@@ -118,6 +120,7 @@ uploads/                # Foto absen
 certs/                  # Sertifikat TLS (gitignored; untuk prod: di-copy dari mesin yang punya mkcert)
 scripts/gencert.ps1     # Generator sertifikat
 Caddyfile               # Konfigurasi TLS terminator (Docker)
+DEPLOY.md               # Panduan deploy ke server Zima OS
 ```
 
 ## Perintah Berguna
