@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { connection } from "next/server";
 import db, { todayStr } from "@/lib/db";
 import { getSession } from "@/lib/session";
 import { getShiftAktif } from "@/lib/shift";
@@ -47,6 +48,9 @@ export default async function DashboardPage({
 }: {
   searchParams: Promise<{ bulan?: string }>;
 }) {
+  // Tanggal hari ini harus dibaca saat request, bukan saat prerender
+  // (cacheComponents melarang new Date() di prerender — lihat db.ts todayStr).
+  await connection();
   const session = await getSession();
   if (!session) {
     const params = await searchParams;
